@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登录 - 智教棱镜</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-2: #A855F7;
+            --bg: #F4F5F9;
+            --text-main: #1E1B4B;
+            --text-sub: #64748B;
+            /* 改为更通透的渐变背景，突出玻璃质感 */
+            --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.15) 100%);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --shadow: 0 20px 60px rgba(99, 102, 241, 0.12);
+            --shadow-hover: 0 28px 80px rgba(99, 102, 241, 0.18);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            padding: 40px 24px; 
+            overflow-x: hidden; 
+            overflow-y: auto;   /* 保持可滑动 */
+            position: relative;
+        }
+
+        /* 背景环境光 */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 320px;
+            height: 320px;
+            background: rgba(99, 102, 241, 0.22);
+            top: 6%;
+            left: 6%;
+        }
+
+        body::after {
+            width: 360px;
+            height: 360px;
+            background: rgba(168, 85, 247, 0.18);
+            right: 4%;
+            bottom: 5%;
+        }
+
+        /* --- 动态悬浮气泡样式 开始 --- */
+        .floating-bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            padding: 8px 18px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            /* 增加呼吸发光阴影动画 */
+            animation: floatUp linear forwards, breathe 3s ease-in-out infinite alternate;
+            opacity: 0;
+        }
+
+        /* 气泡呼吸灯效果 */
+        @keyframes breathe {
+            0% { box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05); }
+            100% { box-shadow: 0 8px 20px rgba(168, 85, 247, 0.25); }
+        }
+
+        /* 气泡上升+左右摇曳效果 */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.85) rotate(-5deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(-60vh) translateX(30px) scale(1.05) rotate(3deg);
+            }
+            85% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-130vh) translateX(-20px) scale(0.95) rotate(-3deg);
+                opacity: 0;
+            }
+        }
+        /* --- 动态悬浮气泡样式 结束 --- */
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 1180px;
+            position: relative;
+            z-index: 1; 
+            margin: auto; 
+        }
+
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .brand-panel,
+        .login-card {
+            /* 应用更透明的渐变和更强的毛玻璃模糊，实现通透感 */
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .brand-panel {
+            padding: 42px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 680px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            right: -60px;
+            bottom: -60px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.12));
+            border-radius: 50%;
+            filter: blur(10px);
+        }
+
+        .brand-top {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            /* 微调标签透明度 */
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 24px;
+        }
+
+        .brand-badge-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .brand-title {
+            font-size: 52px;
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .brand-title .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-desc {
+            max-width: 92%;
+            font-size: 18px;
+            line-height: 1.9;
+            color: var(--text-sub);
+            margin-bottom: 28px;
+        }
+
+        .brand-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 36px;
+        }
+
+        .brand-tag {
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            color: #4338CA;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .feature-card {
+            /* 降低卡片白底透明度，透出后面的气泡 */
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 22px;
+            padding: 22px 20px;
+            transition: all 0.28s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 14px 36px rgba(99, 102, 241, 0.10);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            font-size: 22px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+            color: #5B21B6;
+        }
+
+        .feature-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .feature-text {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--text-sub);
+        }
+
+        .login-card {
+            padding: 38px 34px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 680px;
+            transition: all 0.3s ease;
+        }
+
+        .login-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .login-header {
+            margin-bottom: 28px;
+        }
+
+        .logo-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            font-size: 30px;
+        }
+
+        .login-title {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .login-subtitle {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-sub);
+            margin-bottom: 0;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #312E81;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 56px;
+            border-radius: 16px;
+            border: 1px solid rgba(99, 102, 241, 0.16);
+            /* 输入框也增加透气感 */
+            background: rgba(255, 255, 255, 0.6);
+            padding: 0 18px;
+            font-size: 15px;
+            color: var(--text-main);
+            transition: all 0.22s ease;
+        }
+
+        .form-control::placeholder {
+            color: #94A3B8;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+            background: rgba(255, 255, 255, 0.95);
+            outline: none;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 56px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 16px 34px rgba(99, 102, 241, 0.22);
+            transition: all 0.28s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.28);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .switch-link {
+            margin-top: 22px;
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .switch-link a {
+            color: #4F46E5;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .switch-link a:hover {
+            color: #7C3AED;
+        }
+
+        .divider {
+            margin: 0 8px;
+            color: #CBD5E1;
+        }
+
+        .login-footer-note {
+            margin-top: 28px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(99, 102, 241, 0.06);
+            color: var(--text-sub);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .login-footer-note strong {
+            color: #4338CA;
+        }
+
+        @media (max-width: 1024px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel,
+            .login-card {
+                min-height: auto;
+            }
+
+            .brand-title {
+                font-size: 40px;
+            }
+
+            .brand-desc {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 14px;
+            }
+
+            .brand-panel,
+            .login-card {
+                padding: 24px 20px;
+                border-radius: 22px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-title {
+                font-size: 32px;
+            }
+
+            .login-title {
+                font-size: 28px;
+            }
+
+            .brand-desc {
+                font-size: 15px;
+            }
+
+            .login-subtitle {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-bubbles" id="bubbleContainer"></div>
+
+    <div class="auth-wrapper">
+        <div class="auth-layout">
+            <section class="brand-panel">
+                <div class="brand-top">
+                    <div class="brand-badge">
+                        <span class="brand-badge-icon">智</span>
+                        <span>师范生教学能力智能诊断与成长赋能平台</span>
+                    </div>
+
+                    <h1 class="brand-title">
+                        <span class="gradient-text">智教棱镜</span>
+                    </h1>
+
+                    <p class="brand-desc">
+                        面向师范生真实教学训练场景，围绕备课、说课、试讲、教育实习与教学竞赛准备，构建
+                        “能力认知—材料诊断—资源支持—训练生成—成长记录” 一体化 Web 应用。
+                    </p>
+
+                    <div class="brand-tags">
+                        <span class="brand-tag">教学能力智能诊断</span>
+                        <span class="brand-tag">个性化成长赋能</span>
+                        <span class="brand-tag">教学训练支持</span>
+                        <span class="brand-tag">成长档案沉淀</span>
+                    </div>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🧭</div>
+                        <div class="feature-title">能力认知</div>
+                        <div class="feature-text">
+                            帮助师范生清晰识别教学设计、教学表达、数字化教学应用等关键能力维度。
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📝</div>
+                        <div class="feature-title">材料诊断</div>
+                        <div class="feature-text">
+                            面向教案、课件等教学材料提供结构化分析，快速发现问题与优化方向。
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <div class="feature-title">资源支持</div>
+                        <div class="feature-text">
+                            整合竞赛信息、学习资源与链接入口，支撑师范生长期训练与能力提升。
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <div class="feature-title">成长赋能</div>
+                        <div class="feature-text">
+                            通过训练生成、成长档案与记录追踪，支持持续改进与长期积累。
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="login-card">
+                <div class="login-header">
+                    <div class="logo-box">✨</div>
+                    <h2 class="login-title">欢迎登录智教棱镜</h2>
+                    <p class="login-subtitle">
+                        进入你的智能教学成长空间，开启教学能力诊断、资源支持与个性化成长训练。
+                    </p>
+                </div>
+
+                <div id="alertMessage" style="display: none;" class="alert"></div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">用户名 / 邮箱</label>
+                        <input type="text" class="form-control" id="username" placeholder="请输入用户名或邮箱" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" placeholder="请输入密码" required>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <span id="btnText">登录</span>
+                        <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="switch-link">
+                    还没有账号？
+                    <a href="#" onclick="showRegister()">立即注册</a>
+                    <span class="divider">|</span>
+                    <a href="/">返回首页</a>
+                </div>
+
+                <div class="login-footer-note">
+                    <strong>说明：</strong>
+                    本平台面向师范生教学训练与成长支持场景，核心目标在于提供结构化、可视化、可追踪的智能辅助，
+                    并不替代教师指导，而是作为能力提升与长期积累的赋能工具。
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // --- 动态悬浮气泡生成逻辑优化 ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const bubbleTags = [
+                "教案设计", "核心素养", "教学评价", "课堂互动", 
+                "说课训练", "微课制作", "板书设计", "学情分析", 
+                "教学反思", "情境创设", "师生互动", "教资冲刺", 
+                "课程标准", "数字化教学", "班级管理", "启发式教学"
+            ];
+            const container = document.getElementById('bubbleContainer');
+            
+            // 增加 isInitial 参数，控制开局是否直接铺满气泡
+            function createBubble(isInitial = false) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                bubble.innerText = bubbleTags[Math.floor(Math.random() * bubbleTags.length)];
+                
+                const startLeft = Math.random() * 95; // 横向位置 0-95%
+                const duration = 15 + Math.random() * 12; // 漂浮动画变长，更优雅 (15s - 27s)
+                
+                // 如果是开局气泡，不要延迟，并且把它们直接放在屏幕各个高度
+                if (isInitial) {
+                    bubble.style.bottom = `${Math.random() * 100}vh`; // 随机出生在屏幕任何高度
+                    bubble.style.animationDelay = `0s`; // 开局气泡无延迟
+                } else {
+                    bubble.style.bottom = `-100px`;
+                    bubble.style.animationDelay = `${Math.random() * 2}s`;
+                }
+                
+                const isPurple = Math.random() > 0.5;
+                if(isPurple) {
+                    bubble.style.color = 'var(--primary-2)';
+                }
+
+                bubble.style.left = `${startLeft}%`;
+                bubble.style.animationDuration = `${duration}s`;
+                
+                container.appendChild(bubble);
+                
+                // 动画结束后清理 DOM
+                setTimeout(() => {
+                    bubble.remove();
+                }, (duration + 2) * 1000);
+            }
+
+            // 【重点】一打开网页，直接生成 25 个散布在各处的气泡，不用等！
+            for(let i = 0; i < 25; i++) {
+                createBubble(true);
+            }
+
+            // 之后每隔 1.2 秒生成一个新的从底部往上的气泡，源源不断
+            setInterval(() => createBubble(false), 1000);
+        });
+
+        // 原有登录逻辑
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showMessage('请填写用户名和密码', 'danger');
+                return;
+            }
+
+            document.getElementById('loginBtn').disabled = true;
+            document.getElementById('btnText').style.display = 'none';
+            document.getElementById('btnSpinner').style.display = 'inline-block';
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                const result = { success: true, redirect: '/' }; 
+
+                if (result.success) {
+                    showMessage('登录成功，正在跳转...', 'success');
+                } else {
+                    showMessage(result.error || '登录失败，请检查账号信息', 'danger');
+                }
+            } catch (error) {
+                showMessage('登录失败：' + error.message, 'danger');
+            } finally {
+                document.getElementById('loginBtn').disabled = false;
+                document.getElementById('btnText').style.display = 'inline';
+                document.getElementById('btnSpinner').style.display = 'none';
+            }
+        }
+
+        function showRegister() {
+            alert('跳转到注册页面');
+        }
+
+        function showMessage(msg, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = msg;
+            alertDiv.style.display = 'block';
+
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            login();
+        });
+    </script>
+</body>
+
+</html>

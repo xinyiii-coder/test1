@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>处理中 - 智教棱镜</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-2: #A855F7;
+            --bg: #F4F5F9;
+            --text-main: #1E1B4B;
+            --text-sub: #64748B;
+            --glass: rgba(255, 255, 255, 0.85);
+            --border: rgba(255, 255, 255, 0.95);
+            --shadow: 0 8px 30px rgba(99, 102, 241, 0.08);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-pill: 50px;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 320px;
+            height: 320px;
+            background: rgba(99, 102, 241, 0.20);
+            top: 6%;
+            left: 6%;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            background: rgba(168, 85, 247, 0.16);
+            right: 5%;
+            bottom: 5%;
+        }
+
+        .waiting-card {
+            width: 100%;
+            max-width: 920px;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-top {
+            padding: 40px 38px 18px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
+            border-bottom: 1px solid rgba(99, 102, 241, 0.05);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .badge-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+        }
+
+        .title {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .desc {
+            color: var(--text-sub);
+            font-size: 16px;
+            line-height: 1.9;
+            max-width: 760px;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 36px 38px 38px;
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .status-panel {
+            background: rgba(255, 255, 255, 0.74);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 22px;
+            padding: 28px 22px;
+            text-align: center;
+        }
+
+        .status-icon-wrap {
+            width: 94px;
+            height: 94px;
+            border-radius: 28px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+            border: 1px solid rgba(99, 102, 241, 0.08);
+        }
+
+        .status-icon {
+            font-size: 40px;
+            color: #5B21B6;
+        }
+
+        .status-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .status-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-sub);
+            margin-bottom: 18px;
+        }
+
+        .spinner-ring {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+        }
+
+        .status-tip {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #94A3B8;
+        }
+
+        .info-panel {
+            display: grid;
+            gap: 16px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.74);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 18px 18px;
+            transition: all 0.28s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(99, 102, 241, 0.10);
+        }
+
+        .info-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .info-title i {
+            color: #6366F1;
+        }
+
+        .info-text {
+            color: var(--text-sub);
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn-check,
+        .btn-back {
+            height: 48px;
+            border-radius: var(--radius-pill);
+            padding: 0 24px;
+            font-size: 15px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.28s ease;
+        }
+
+        .btn-check {
+            border: none;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            box-shadow: 0 14px 30px rgba(99, 102, 241, 0.22);
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(99, 102, 241, 0.28);
+            color: white;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.82);
+            color: #4F46E5;
+            border: 1px solid rgba(99, 102, 241, 0.12);
+        }
+
+        .btn-back:hover {
+            color: #7C3AED;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        @media (max-width: 900px) {
+            .card-body {
+                grid-template-columns: 1fr;
+            }
+
+            .title {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 14px;
+            }
+
+            .card-top,
+            .card-body {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .status-title {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="waiting-card">
+        <div class="card-top">
+            <div class="badge">
+                <span class="badge-icon">智</span>
+                <span>智教棱镜 · 智能处理进行中</span>
+            </div>
+            <h1 class="title">当前任务正在处理中</h1>
+            <p class="desc">{{ message | default('系统正在处理你的任务请求，请稍候片刻。') }}</p>
+        </div>
+
+        <div class="card-body">
+            <section class="status-panel">
+                <div class="status-icon-wrap">
+                    <div class="status-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                </div>
+
+                <h2 class="status-title">处理中，请稍候</h2>
+                <p class="status-text">系统正在生成或分析你的内容，请耐心等待结果返回。</p>
+
+                <div class="spinner-border text-primary spinner-ring" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+
+                <p class="status-tip">处理时间可能受文件大小、任务复杂度与系统负载影响。</p>
+            </section>
+
+            <section class="info-panel">
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-cogs"></i>
+                        <span>系统正在做什么</span>
+                    </div>
+                    <p class="info-text">
+                        当前任务可能涉及文件解析、内容提取、结构分析、生成式处理或结果整理等步骤。
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>结果保存机制</span>
+                    </div>
+                    <p class="info-text">
+                        一旦处理完成，系统将根据任务结果自动跳转，相关记录也会同步进入你的成长档案或历史数据中。
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>使用建议</span>
+                    </div>
+                    <p class="info-text">
+                        若等待时间较长，可点击“检查状态”按钮手动确认进度；如任务异常，可返回上一步重新提交。
+                    </p>
+                </div>
+
+                <div class="action-group">
+                    <button class="btn-check" id="checkBtn" onclick="checkStatus()">
+                        <i class="fas fa-sync-alt me-2"></i>检查状态
+                    </button>
+                    <a href="/generate-exercise" class="btn-back">返回重新上传</a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        let recordId;
+
+        if (!recordId) {
+            const urlParams = new URLSearchParams(window.location.search);
+            recordId = urlParams.get('record_id');
+        }
+
+        if (!recordId) {
+            const hiddenInput = document.getElementById('recordId');
+            if (hiddenInput) recordId = hiddenInput.value;
+        }
+
+        let checkCount = 0;
+        let intervalId = null;
+
+        function setStatusUI(type, title, desc, iconHtml) {
+            const iconWrap = document.querySelector('.status-icon');
+            const titleNode = document.querySelector('.status-title');
+            const descNode = document.querySelector('.status-text');
+
+            if (iconWrap) iconWrap.innerHTML = iconHtml;
+            if (titleNode) titleNode.textContent = title;
+            if (descNode) descNode.textContent = desc;
+
+            if (type === 'error') {
+                const spinner = document.querySelector('.spinner-ring');
+                if (spinner) spinner.style.display = 'none';
+            }
+        }
+
+        function checkStatus() {
+            if (!recordId) {
+                document.getElementById('checkBtn').disabled = true;
+                setStatusUI(
+                    'error',
+                    '参数错误',
+                    '缺少记录 ID，请返回重新提交任务。',
+                    '<i class="fas fa-exclamation-triangle" style="color:#EF4444;"></i>'
+                );
+                return;
+            }
+
+            fetch(`/api/exercise-status?record_id=${recordId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'completed') {
+                        window.location.href = `/api/exercise-result/${recordId}`;
+                    } else if (data.status === 'failed') {
+                        clearInterval(intervalId);
+                        setStatusUI(
+                            'error',
+                            '处理失败',
+                            data.error_message || '任务处理失败，请返回重试。',
+                            '<i class="fas fa-times-circle" style="color:#EF4444;"></i>'
+                        );
+                        document.getElementById('checkBtn').style.display = 'none';
+                    } else {
+                        checkCount++;
+                        const descNode = document.querySelector('.status-text');
+                        if (descNode) {
+                            descNode.textContent = `任务仍在处理中，已持续等待 ${checkCount * 3} 秒，请稍候。`;
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('检查状态失败:', err);
+                    if (checkCount > 10) {
+                        const descNode = document.querySelector('.status-text');
+                        if (descNode) {
+                            descNode.textContent = '状态检查暂时失败，请稍后点击“检查状态”再次尝试。';
+                        }
+                    }
+                });
+        }
+
+        if (recordId) {
+            setTimeout(checkStatus, 1000);
+            intervalId = setInterval(checkStatus, 3000);
+
+            setTimeout(() => {
+                if (intervalId) {
+                    clearInterval(intervalId);
+                    intervalId = null;
+                    const descNode = document.querySelector('.status-text');
+                    if (descNode) {
+                        descNode.textContent = '当前任务处理时间较长，请点击“检查状态”手动确认最新进度。';
+                    }
+                }
+            }, 60000);
+        } else {
+            document.getElementById('checkBtn').disabled = true;
+            setStatusUI(
+                'error',
+                '参数错误',
+                '缺少记录 ID，请返回重新上传。',
+                '<i class="fas fa-exclamation-triangle" style="color:#EF4444;"></i>'
+            );
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (intervalId) clearInterval(intervalId);
+        });
+    </script>
+</body>
+
+</html>

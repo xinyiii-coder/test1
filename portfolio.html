@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成长档案 - 智师图谱</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style3.css">
+</head>
+<body class="portfolio-page">
+    {% include 'navbar.html' %}
+
+    <div class="container page-shell">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card glass-card mb-4">
+                    <div class="card-body page-hero">
+                        <h3><i class="fas fa-chart-line"></i> 我的成长档案</h3>
+                        <p class="mb-0">记录您的每一次进步，追踪能力发展轨迹</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="stat-card" onclick="loadHistory('ppt')">
+                    <i class="fas fa-file-powerpoint fa-2x mb-2"></i>
+                    <div class="stat-number" id="pptCount">0</div>
+                    <div>PPT测评</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card" onclick="loadHistory('lesson')">
+                    <i class="fas fa-book-open fa-2x mb-2"></i>
+                    <div class="stat-number" id="lessonCount">0</div>
+                    <div>教案测评</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card" onclick="loadHistory('exercise')">
+                    <i class="fas fa-pen-fancy fa-2x mb-2"></i>
+                    <div class="stat-number" id="exerciseCount">0</div>
+                    <div>随堂练测</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-radar"></i> PPT测评能力雷达图</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="pptRadarChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-radar" style="color: #f59e0b;"></i> 教案测评能力雷达图</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="lessonRadarChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-line"></i> 成长趋势</h5>
+                        <div class="trend-legend">
+                            <div class="legend-item">
+                                <div class="legend-color legend-color-ppt"></div>
+                                <span>PPT测评</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color legend-color-lesson"></div>
+                                <span>教案测评</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="trendChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history"></i> 历史记录</h5>
+                        <div class="btn-group float-end">
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadHistory('all')">全部</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadHistory('ppt')">PPT测评</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadHistory('lesson')">教案测评</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadHistory('exercise')">习题生成</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="history-container" id="historyList">
+                            <div class="loading-spinner">
+                                <div class="spinner-border text-primary" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="sessionId" value="{{ session_id }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let pptRadarChart = null;
+        let lessonRadarChart = null;
+        let trendChart = null;
+
+        async function loadPortfolio() {
+            try {
+                const response = await fetch('/api/portfolio');
+                const result = await response.json();
+                console.log('成长档案数据:', result);
+
+                if (result.success) {
+                    if (result.statistics) {
+                        document.getElementById('pptCount').textContent = result.statistics.ppt_count || 0;
+                        document.getElementById('lessonCount').textContent = result.statistics.lesson_count || 0;
+                        document.getElementById('exerciseCount').textContent = result.statistics.exercise_count || 0;
+                    }
+
+                    if (result.latest_portfolio) {
+                        const data = result.latest_portfolio;
+
+                        if (data.ppt_radar && Object.keys(data.ppt_radar).length > 0) {
+                            const canvas = document.getElementById('pptRadarChart');
+                            if (canvas) {
+                                drawPptRadarChart(data.ppt_radar);
+                            }
+                        } else {
+                            const container = document.getElementById('pptRadarChart').parentElement;
+                            const oldMsg = container.querySelector('.no-data-msg');
+                            if (oldMsg) oldMsg.remove();
+                            const msg = document.createElement('p');
+                            msg.className = 'text-muted text-center no-data-msg mt-3';
+                            msg.textContent = '暂无PPT测评数据';
+                            container.appendChild(msg);
+                        }
+
+                        if (data.lesson_radar && Object.keys(data.lesson_radar).length > 0) {
+                            const canvas = document.getElementById('lessonRadarChart');
+                            if (canvas) {
+                                drawLessonRadarChart(data.lesson_radar);
+                            }
+                        } else {
+                            const container = document.getElementById('lessonRadarChart').parentElement;
+                            const oldMsg = container.querySelector('.no-data-msg');
+                            if (oldMsg) oldMsg.remove();
+                            const msg = document.createElement('p');
+                            msg.className = 'text-muted text-center no-data-msg mt-3';
+                            msg.textContent = '暂无教案测评数据';
+                            container.appendChild(msg);
+                        }
+
+                        if (data.trend_data) {
+                            let trendData = data.trend_data;
+                            if (typeof trendData === 'string') trendData = JSON.parse(trendData);
+                            drawTrendChart(trendData);
+                        } else {
+                            const container = document.getElementById('trendChart').parentElement;
+                            container.innerHTML = '<p class="text-muted text-center mt-3">暂无趋势数据</p>';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载成长档案失败:', error);
+            }
+        }
+
+        function drawPptRadarChart(data) {
+            const ctx = document.getElementById('pptRadarChart').getContext('2d');
+            if (pptRadarChart) pptRadarChart.destroy();
+            pptRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'PPT能力得分',
+                        data: Object.values(data),
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: '#667eea',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20 } } },
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function drawLessonRadarChart(data) {
+            const ctx = document.getElementById('lessonRadarChart').getContext('2d');
+            if (lessonRadarChart) lessonRadarChart.destroy();
+            lessonRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: '教案能力得分',
+                        data: Object.values(data),
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                        borderColor: '#f59e0b',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#f59e0b'
+                    }]
+                },
+                options: {
+                    scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20 } } },
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function drawTrendChart(trendData) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            if (trendChart) trendChart.destroy();
+
+            const pptData = trendData.ppt || [];
+            const lessonData = trendData.lesson || [];
+
+            const allDates = new Set();
+            pptData.forEach(d => allDates.add(d.date));
+            lessonData.forEach(d => allDates.add(d.date));
+            const sortedDates = Array.from(allDates).sort();
+
+            const pptScores = {};
+            const lessonScores = {};
+            pptData.forEach(d => { pptScores[d.date] = d.score; });
+            lessonData.forEach(d => { lessonScores[d.date] = d.score; });
+
+            const pptValues = sortedDates.map(date => pptScores[date] || null);
+            const lessonValues = sortedDates.map(date => lessonScores[date] || null);
+
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedDates,
+                    datasets: [
+                        {
+                            label: 'PPT测评',
+                            data: pptValues,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.3,
+                            pointBackgroundColor: '#667eea',
+                            pointRadius: 4
+                        },
+                        {
+                            label: '教案测评',
+                            data: lessonValues,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.3,
+                            pointBackgroundColor: '#f59e0b',
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: '得分' } },
+                        x: { title: { display: true, text: '日期' }, grid: { display: false } }
+                    },
+                    plugins: {
+                        tooltip: { callbacks: { label: function (ctx) { return `${ctx.dataset.label}: ${ctx.raw}分`; } } },
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 10 } }
+                    }
+                }
+            });
+        }
+
+        async function loadHistory(type = 'all') {
+            const historyContainer = document.getElementById('historyList');
+            historyContainer.innerHTML = '<div class="loading-spinner"><div class="spinner-border text-primary" role="status"></div></div>';
+            let url = '/api/portfolio/history';
+            if (type !== 'all') url += `?type=${type}`;
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+                if (result.success && result.history) {
+                    displayHistory(result.history);
+                } else {
+                    historyContainer.innerHTML = '<p class="text-muted text-center">暂无记录</p>';
+                }
+            } catch (error) {
+                console.error('加载历史记录失败:', error);
+                historyContainer.innerHTML = '<p class="text-muted text-center">加载失败</p>';
+            }
+        }
+
+        function displayHistory(history) {
+            const container = document.getElementById('historyList');
+            if (!history || history.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">暂无记录</p>';
+                return;
+            }
+
+            container.innerHTML = history.map(item => {
+                let typeClass = '', typeIcon = '', typeName = '', displayName = '', scoreHtml = '', actionHtml = '';
+
+                if (item.type === 'ppt') {
+                    typeClass = 'type-ppt';
+                    typeIcon = '<i class="fas fa-file-powerpoint"></i>';
+                    typeName = 'PPT测评';
+                    displayName = item.filename || '未命名';
+                    scoreHtml = `<span class="score-badge">${item.total_score}分</span>`;
+                    actionHtml = `<button class="btn btn-sm btn-outline-primary" onclick="viewDetail(${item.id}, 'ppt')">查看详情</button>`;
+                } else if (item.type === 'lesson') {
+                    typeClass = 'type-lesson';
+                    typeIcon = '<i class="fas fa-book-open"></i>';
+                    typeName = '教案测评';
+                    displayName = item.filename || '未命名';
+                    scoreHtml = `<span class="score-badge">${item.total_score}分</span>`;
+                    actionHtml = `<button class="btn btn-sm btn-outline-primary" onclick="viewDetail(${item.id}, 'lesson')">查看详情</button>`;
+                } else {
+                    typeClass = 'type-exercise';
+                    typeIcon = '<i class="fas fa-file-word"></i>';
+                    typeName = '试卷生成';
+                    displayName = item.filename || item.topic || '未命名';
+                    scoreHtml = '';
+                    actionHtml = `<button class="btn btn-sm btn-success" onclick="downloadExercise(${item.id})"><i class="fas fa-download"></i> 下载试卷</button>`;
+                }
+
+                const date = new Date(item.created_at).toLocaleString('zh-CN');
+                return `
+                    <div class="history-item">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <span class="type-badge ${typeClass}">${typeIcon} ${typeName}</span>
+                                <span class="ms-2 fw-bold">${escapeHtml(displayName)}</span>
+                            </div>
+                            <div>${scoreHtml} ${actionHtml}</div>
+                        </div>
+                        <div class="text-muted small mt-2"><i class="far fa-calendar-alt"></i> ${date}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function viewDetail(id, type) {
+            window.location.href = `/history-detail?id=${id}&type=${type}`;
+        }
+
+        async function downloadExercise(recordId) {
+            try {
+                const response = await fetch(`/api/history/detail?id=${recordId}&type=exercise`);
+                const result = await response.json();
+                if (result.success && result.record && result.record.result_url) {
+                    window.open(result.record.result_url, '_blank');
+                } else {
+                    alert('未找到试卷文件');
+                }
+            } catch (error) {
+                console.error('下载失败:', error);
+                alert('下载失败，请重试');
+            }
+        }
+
+        loadPortfolio();
+        loadHistory('all');
+    </script>
+</body>
+</html>

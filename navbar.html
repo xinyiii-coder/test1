@@ -1,0 +1,269 @@
+<style>
+    /* --- 智教棱镜 高级感呼吸悬浮导航栏样式 (修复版) --- */
+    .navbar {
+        /* 悬浮胶囊定位 */
+        position: sticky;
+        top: 24px;
+        z-index: 1000;
+        margin: 0 auto 30px;
+        max-width: 1400px; /* 稍微放宽一点最大宽度，容纳更多菜单 */
+        width: calc(100% - 48px);
+        height: 72px;
+        padding: 0 24px;
+        
+        /* 布局 */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 28px;
+        
+        /* 紫色动态渐变与毛玻璃背景 */
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.85), rgba(168, 85, 247, 0.85), rgba(79, 70, 229, 0.85));
+        background-size: 200% 200%;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        
+        /* 3D立体边缘：顶部高光 + 底部暗部 */
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-top: 1px solid rgba(255, 255, 255, 0.5);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        
+        /* 呼吸感动画组合 */
+        animation: 
+            bgGradientPan 6s ease infinite, 
+            shadowBreathe 3.5s ease-in-out infinite alternate;
+            
+        /* 防止整个导航栏内容溢出导致变形 */
+        overflow-x: auto;
+        overflow-y: visible;
+    }
+
+    /* 隐藏导航栏本身的滚动条，保持美观 */
+    .navbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* 背景渐变流动动画 */
+    @keyframes bgGradientPan {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* 容器底部立体阴影呼吸发光动画 */
+    @keyframes shadowBreathe {
+        0% { 
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.6), 
+                0 12px 30px rgba(99, 102, 241, 0.3); 
+        }
+        100% { 
+            box-shadow: 
+                inset 0 1px 2px rgba(255, 255, 255, 0.8), 
+                0 18px 45px rgba(168, 85, 247, 0.55); 
+        }
+    }
+
+    /* Logo 样式 */
+    .navbar .logo {
+        font-size: 20px; /* 稍微调小一点，腾出空间 */
+        font-weight: 800;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s ease;
+        cursor: pointer;
+        white-space: nowrap; /* 【关键修复】防止 Logo 折行 */
+        flex-shrink: 0;      /* 【关键修复】防止被挤压 */
+        margin-right: 16px;
+    }
+    
+    .navbar .logo:hover {
+        transform: scale(1.05);
+    }
+
+    /* 导航链接区 */
+    .navbar .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px; /* 稍微缩小间距，腾出空间 */
+    }
+
+    .navbar .nav-link {
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 14px; /* 稍微调小一点字号 */
+        font-weight: 600;
+        padding: 8px 14px; /* 缩小内边距 */
+        border-radius: 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap; /* 【关键修复】强制不换行，解决竖排文字问题 */
+        flex-shrink: 0;      /* 【关键修复】防止元素被挤压变形 */
+    }
+
+    /* 悬浮立体效果 */
+    .navbar .nav-link:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.18);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 激活状态 */
+    .navbar .nav-link.active {
+        color: #6366F1; 
+        background: #ffffff;
+        font-weight: 700;
+        box-shadow: 
+            0 8px 20px rgba(0, 0, 0, 0.1), 
+            inset 0 -2px 0 rgba(0, 0, 0, 0.05);
+        transform: translateY(-2px);
+    }
+
+    /* 用户下拉菜单容器 */
+    .navbar .nav-dropdown {
+        position: relative;
+        margin-left: 6px;
+        flex-shrink: 0;
+    }
+
+    .navbar .user-link {
+        background: rgba(0, 0, 0, 0.15); 
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* 玻璃质感下拉菜单 */
+    .navbar .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 18px); 
+        right: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        padding: 12px;
+        min-width: 160px;
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15);
+        
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-15px) scale(0.95);
+        transform-origin: top right;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+    }
+
+    /* 下拉菜单展示动画 */
+    .navbar .dropdown-menu.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+
+    .navbar .dropdown-item {
+        display: block;
+        padding: 12px 18px;
+        color: #1E1B4B;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+    }
+
+    .navbar .dropdown-item:hover {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
+        color: #6366F1;
+        transform: translateX(6px); 
+    }
+
+    .navbar .dropdown-item.text-danger {
+        color: #EF4444;
+    }
+    
+    .navbar .dropdown-item.text-danger:hover {
+        background: rgba(239, 68, 68, 0.08);
+        color: #DC2626;
+    }
+
+    .navbar .dropdown-divider {
+        height: 1px;
+        background: rgba(99, 102, 241, 0.1);
+        margin: 8px 0;
+    }
+</style>
+
+<nav class="navbar">
+    <div class="logo">
+        <i class="fa fa-cube"></i> 智教棱镜 EduPrism
+    </div>
+    <div class="nav-links">
+        <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">首页</a>
+        <a href="/competitions" class="nav-link {% if active_page == 'competitions' %}active{% endif %}">竞赛</a>
+        <a href="/quiz/2" class="nav-link {% if active_page == 'quiz' %}active{% endif %}">专业测评</a>
+        <a href="/ask-page" class="nav-link {% if active_page == 'ask-page' %}active{% endif %}">智能问答</a>
+        <a href="/ppt-assess" class="nav-link {% if active_page == 'ppt_assess' %}active{% endif %}">PPT测评</a>
+        <a href="/lesson-assess" class="nav-link {% if active_page == 'lesson_assess' %}active{% endif %}">教案测评</a>
+        <a href="/generate-exercise" class="nav-link {% if active_page == 'generate_exercise' %}active{% endif %}">随堂练测</a>
+        <a href="/resource-pack" class="nav-link {% if active_page == 'resource_pack' %}active{% endif %}">
+            <i class="fa-solid fa-box"></i> 资源包
+        </a>
+        <a href="/favorites" class="nav-link {% if active_page == 'favorites' %}active{% endif %}">我的收藏</a>
+        <a href="/portfolio" class="nav-link {% if active_page == 'portfolio' %}active{% endif %}">成长档案</a>
+
+        {% if session.user_id %}
+        <div class="nav-dropdown">
+            <a href="#" class="nav-link user-link" id="userDropdown">
+                <i class="fa-solid fa-user-circle"></i> {{ session.get('nickname', session.get('username')) }}
+            </a>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="/profile" class="dropdown-item">个人中心</a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item text-danger" onclick="logout()">退出登录</a>
+            </div>
+        </div>
+        {% else %}
+        <a href="/login" class="nav-link">登录</a>
+        <a href="/register" class="nav-link">注册</a>
+        {% endif %}
+
+        {% if session.is_admin %}
+        <a href="/admin" class="nav-link {% if active_page == 'admin' %}active{% endif %}">
+            <i class="fa-solid fa-chalkboard-user"></i> 管理后台
+        </a>
+        {% endif %}
+    </div>
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const userDropdown = document.getElementById('userDropdown');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        if (userDropdown && dropdownMenu) {
+            userDropdown.addEventListener('click', function (e) {
+                e.preventDefault();
+                dropdownMenu.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!userDropdown.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.classList.remove('show');
+                }
+            });
+        }
+    });
+
+    function logout() {
+        fetch('/api/logout', { method: 'POST' })
+            .then(() => window.location.href = '/login');
+    }
+</script>

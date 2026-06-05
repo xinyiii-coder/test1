@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>个人中心 - 智教棱镜</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-2: #A855F7;
+            --bg: #F4F5F9;
+            --text-main: #1E1B4B;
+            --text-sub: #64748B;
+            --text-light: #94A3B8;
+            --glass: rgba(255, 255, 255, 0.85);
+            --glass-strong: rgba(255, 255, 255, 0.92);
+            --border: rgba(255, 255, 255, 0.95);
+            --shadow: 0 8px 30px rgba(99, 102, 241, 0.08);
+            --shadow-hover: 0 16px 40px rgba(99, 102, 241, 0.14);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 16px;
+            --radius-pill: 50px;
+            --danger: #EF4444;
+            --danger-2: #DC2626;
+            --success: #10B981;
+            --line: rgba(99, 102, 241, 0.08);
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 320px;
+            height: 320px;
+            background: rgba(99, 102, 241, 0.18);
+            top: 4%;
+            left: 4%;
+        }
+
+        body::after {
+            width: 400px;
+            height: 400px;
+            background: rgba(168, 85, 247, 0.16);
+            right: 3%;
+            bottom: 6%;
+        }
+
+        .page-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        .hero-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .hero-top {
+            position: relative;
+            padding: 34px 34px 28px;
+            background:
+                linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.08));
+        }
+
+        .hero-top::after {
+            content: "";
+            position: absolute;
+            right: -70px;
+            top: -40px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+            filter: blur(10px);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .hero-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-left h1 {
+            font-size: 36px;
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .hero-left p {
+            margin: 0;
+            color: var(--text-sub);
+            font-size: 15px;
+            line-height: 1.8;
+            max-width: 760px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .mini-stat {
+            min-width: 138px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 16px 18px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.05);
+        }
+
+        .mini-stat-label {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .mini-stat-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .profile-banner {
+            padding: 0 34px 30px;
+            margin-top: -4px;
+        }
+
+        .profile-overview {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 22px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.05);
+            padding: 24px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .profile-identity {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-width: 280px;
+        }
+
+        .avatar-ring {
+            width: 84px;
+            height: 84px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            padding: 2px;
+            box-shadow: 0 14px 28px rgba(99, 102, 241, 0.18);
+            flex-shrink: 0;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.96);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5B21B6;
+            font-size: 34px;
+        }
+
+        .identity-text h2 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .identity-text .username {
+            font-size: 15px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .identity-text .email {
+            font-size: 14px;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        .identity-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .identity-tag {
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(99, 102, 241, 0.08);
+            color: #4338CA;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid rgba(99, 102, 241, 0.06);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.04fr 0.96fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.28s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .panel-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .panel-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+            color: #5B21B6;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0 0 6px 0;
+        }
+
+        .panel-subtitle {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .panel-body {
+            padding: 22px 24px 24px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 18px 18px;
+        }
+
+        .info-group + .info-group {
+            margin-top: 14px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 128px 1fr;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-row:first-child {
+            padding-top: 0;
+        }
+
+        .info-label {
+            color: var(--text-sub);
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-label i {
+            color: #6366F1;
+            width: 16px;
+            text-align: center;
+        }
+
+        .info-value {
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 50px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(99, 102, 241, 0.16);
+            background: rgba(255, 255, 255, 0.96);
+            padding: 0 16px;
+            font-size: 14px;
+            color: var(--text-main);
+            transition: all 0.22s ease;
+        }
+
+        .form-control::placeholder {
+            color: #94A3B8;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+            background: #fff;
+        }
+
+        .action-stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        .btn-custom {
+            width: 100%;
+            min-height: 52px;
+            border: none;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.28s ease;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary-custom {
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            box-shadow: 0 14px 30px rgba(99, 102, 241, 0.20);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(99, 102, 241, 0.26);
+        }
+
+        .btn-outline-custom {
+            color: #4F46E5;
+            background: rgba(255, 255, 255, 0.84);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+        }
+
+        .btn-outline-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.12);
+            color: #7C3AED;
+        }
+
+        .btn-danger-custom {
+            color: white;
+            background: linear-gradient(135deg, var(--danger), var(--danger-2));
+            box-shadow: 0 14px 30px rgba(239, 68, 68, 0.18);
+        }
+
+        .btn-danger-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(239, 68, 68, 0.24);
+        }
+
+        .tip-card {
+            margin-top: 16px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(99, 102, 241, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.06);
+        }
+
+        .tip-card-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #4338CA;
+            margin-bottom: 8px;
+        }
+
+        .tip-card-text {
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .safety-points {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .safety-item {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 16px 16px;
+        }
+
+        .safety-item-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .safety-item-title i {
+            color: #6366F1;
+        }
+
+        .safety-item-text {
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-left h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-shell {
+                padding: 18px 14px 34px;
+            }
+
+            .hero-top,
+            .profile-banner {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .panel-header,
+            .panel-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .profile-overview {
+                padding: 18px;
+            }
+
+            .hero-left h1 {
+                font-size: 26px;
+            }
+
+            .identity-text h2 {
+                font-size: 22px;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="page-shell">
+        <section class="hero-card">
+            <div class="hero-top">
+                <div class="hero-badge">
+                    <span class="hero-badge-icon">智</span>
+                    <span>智教棱镜 · 个人成长空间</span>
+                </div>
+
+                <div class="hero-main">
+                    <div class="hero-left">
+                        <h1>个人中心</h1>
+                        <p>
+                            在这里统一管理你的基础资料、账号信息与安全设置。平台将围绕你的教学训练过程持续记录与沉淀，
+                            帮助你形成可追踪、可回顾、可持续优化的成长路径。
+                        </p>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="mini-stat">
+                            <div class="mini-stat-label">账号状态</div>
+                            <div class="mini-stat-value">已启用</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-label">空间类型</div>
+                            <div class="mini-stat-value">成长档案</div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="mini-stat-label">平台定位</div>
+                            <div class="mini-stat-value">师范生用户</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-banner">
+                <div class="profile-overview">
+                    <div class="profile-identity">
+                        <div class="avatar-ring">
+                            <div class="avatar-inner">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+
+                        <div class="identity-text">
+                            <h2 id="nickname">加载中...</h2>
+                            <div id="username" class="username">@username</div>
+                            <p id="email" class="email">邮箱加载中...</p>
+                        </div>
+                    </div>
+
+                    <div class="identity-tags">
+                        <span class="identity-tag">教学能力支持</span>
+                        <span class="identity-tag">成长记录沉淀</span>
+                        <span class="identity-tag">个性化成长赋能</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="main-grid">
+            <!-- 左侧：个人信息 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div class="panel-title-wrap">
+                        <div class="panel-icon">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div>
+                            <h3 class="panel-title">个人信息</h3>
+                            <p class="panel-subtitle">维护你的基础身份信息，保证账号资料完整可用。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <div class="info-card">
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <i class="fas fa-user"></i>
+                                    <span>昵称</span>
+                                </div>
+                                <div>
+                                    <input type="text" class="form-control" id="editNickname" placeholder="请输入昵称">
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>邮箱</span>
+                                </div>
+                                <div>
+                                    <input type="email" class="form-control" id="editEmail" placeholder="请输入邮箱">
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>注册时间</span>
+                                </div>
+                                <div class="info-value" id="registerTime">-</div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <i class="fas fa-clock"></i>
+                                    <span>最后登录</span>
+                                </div>
+                                <div class="info-value" id="lastLogin">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-stack" style="margin-top: 18px;">
+                        <button class="btn-custom btn-primary-custom" onclick="updateProfile()">
+                            <i class="fas fa-save"></i>
+                            <span>保存资料修改</span>
+                        </button>
+                    </div>
+
+                    <div class="tip-card">
+                        <div class="tip-card-title">资料维护建议</div>
+                        <p class="tip-card-text">
+                            建议保持昵称与邮箱信息准确，便于你在后续训练、记录管理与成长归档过程中获得更稳定的个人空间体验。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧：安全设置 -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div class="panel-title-wrap">
+                        <div class="panel-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h3 class="panel-title">安全设置</h3>
+                            <p class="panel-subtitle">用于维护你的账号登录安全，保护个人数据与成长记录。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <div class="safety-points">
+                        <div class="safety-item">
+                            <div class="safety-item-title">
+                                <i class="fas fa-lock"></i>
+                                <span>原密码</span>
+                            </div>
+                            <p class="safety-item-text">请输入当前账号正在使用的密码，以验证身份。</p>
+                            <div style="margin-top: 12px;">
+                                <input type="password" class="form-control" id="oldPassword" placeholder="请输入原密码">
+                            </div>
+                        </div>
+
+                        <div class="safety-item">
+                            <div class="safety-item-title">
+                                <i class="fas fa-key"></i>
+                                <span>新密码</span>
+                            </div>
+                            <p class="safety-item-text">建议设置更安全的新密码，长度不少于 6 个字符。</p>
+                            <div style="margin-top: 12px;">
+                                <input type="password" class="form-control" id="newPassword" placeholder="请输入新密码">
+                            </div>
+                        </div>
+
+                        <div class="safety-item">
+                            <div class="safety-item-title">
+                                <i class="fas fa-check-circle"></i>
+                                <span>确认新密码</span>
+                            </div>
+                            <p class="safety-item-text">请再次输入新密码，确保两次输入保持一致。</p>
+                            <div style="margin-top: 12px;">
+                                <input type="password" class="form-control" id="confirmNewPassword" placeholder="请再次输入新密码">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-stack">
+                        <button class="btn-custom btn-outline-custom" onclick="changePassword()">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>修改密码</span>
+                        </button>
+
+                        <button class="btn-custom btn-danger-custom" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>退出登录</span>
+                        </button>
+                    </div>
+
+                    <div class="tip-card">
+                        <div class="tip-card-title">安全提醒</div>
+                        <p class="tip-card-text">
+                            修改密码成功后，建议你重新登录并妥善保管账号信息，避免影响平台中的历史记录与成长数据访问。
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="footer-note">
+            智教棱镜面向师范生教学能力智能诊断与个性化成长赋能场景，强调资料管理、安全维护与成长记录沉淀的统一体验。
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/api/user/profile');
+                const result = await response.json();
+                if (result.success) {
+                    currentUser = result.user;
+                    document.getElementById('nickname').textContent = currentUser.nickname || currentUser.username;
+                    document.getElementById('username').textContent = '@' + currentUser.username;
+                    document.getElementById('email').textContent = currentUser.email || '未设置邮箱';
+                    document.getElementById('editNickname').value = currentUser.nickname || '';
+                    document.getElementById('editEmail').value = currentUser.email || '';
+
+                    if (currentUser.created_at) {
+                        document.getElementById('registerTime').textContent = new Date(currentUser.created_at).toLocaleDateString();
+                    } else {
+                        document.getElementById('registerTime').textContent = '-';
+                    }
+
+                    if (currentUser.last_login) {
+                        document.getElementById('lastLogin').textContent = new Date(currentUser.last_login).toLocaleString();
+                    } else {
+                        document.getElementById('lastLogin').textContent = '-';
+                    }
+
+                    if (currentUser.avatar) {
+                        const avatarEl = document.getElementById('avatar');
+                        if (avatarEl) {
+                            avatarEl.src = currentUser.avatar;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+            }
+        }
+
+        async function updateProfile() {
+            const nickname = document.getElementById('editNickname').value;
+            const email = document.getElementById('editEmail').value;
+
+            try {
+                const response = await fetch('/api/user/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nickname, email })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('资料更新成功');
+                    loadUserInfo();
+                } else {
+                    alert(result.error);
+                }
+            } catch (error) {
+                alert('更新失败：' + error.message);
+            }
+        }
+
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNew = document.getElementById('confirmNewPassword').value;
+
+            if (!oldPassword || !newPassword) {
+                alert('请填写完整信息');
+                return;
+            }
+            if (newPassword !== confirmNew) {
+                alert('两次输入的新密码不一致');
+                return;
+            }
+            if (newPassword.length < 6) {
+                alert('新密码长度至少6个字符');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/password', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('密码修改成功，请重新登录');
+                    document.getElementById('oldPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmNewPassword').value = '';
+                } else {
+                    alert(result.error);
+                }
+            } catch (error) {
+                alert('修改失败：' + error.message);
+            }
+        }
+
+        function changeAvatar() {
+            alert('头像上传功能开发中，敬请期待！');
+        }
+
+        async function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                try {
+                    const response = await fetch('/api/logout', { method: 'POST' });
+                    if (response.ok) {
+                        window.location.href = '/login';
+                    } else {
+                        alert('退出失败，请重试');
+                    }
+                } catch (error) {
+                    console.error('退出失败:', error);
+                    alert('退出失败，请重试');
+                }
+            }
+        }
+
+        loadUserInfo();
+    </script>
+</body>
+
+</html>

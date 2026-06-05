@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>管理员面板 - 智教棱镜</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-2: #A855F7;
+            --bg: #F4F5F9;
+            --text-main: #1E1B4B;
+            --text-sub: #64748B;
+            --text-light: #94A3B8;
+            --glass: rgba(255, 255, 255, 0.85);
+            --glass-strong: rgba(255, 255, 255, 0.92);
+            --border: rgba(255, 255, 255, 0.95);
+            --line: rgba(99, 102, 241, 0.08);
+            --shadow: 0 8px 30px rgba(99, 102, 241, 0.08);
+            --shadow-hover: 0 16px 40px rgba(99, 102, 241, 0.14);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 16px;
+            --radius-pill: 50px;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 320px;
+            height: 320px;
+            background: rgba(99, 102, 241, 0.18);
+            top: 4%;
+            left: 4%;
+        }
+
+        body::after {
+            width: 400px;
+            height: 400px;
+            background: rgba(168, 85, 247, 0.16);
+            right: 3%;
+            bottom: 5%;
+        }
+
+        .page-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px 20px 42px;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius-xl);
+        }
+
+        .hero-card {
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .hero-top {
+            position: relative;
+            padding: 30px 30px 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.08));
+        }
+
+        .hero-top::after {
+            content: "";
+            position: absolute;
+            right: -70px;
+            top: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+            filter: blur(10px);
+        }
+
+        .hero-badge {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .hero-badge-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .hero-main {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .hero-left h1 {
+            font-size: 34px;
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .hero-left p {
+            margin: 0;
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.8;
+            max-width: 760px;
+        }
+
+        .hero-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .hero-tag {
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            font-size: 13px;
+            font-weight: 700;
+            color: #4338CA;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            padding: 22px 18px;
+            transition: all 0.28s ease;
+            cursor: pointer;
+            min-height: 152px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            right: -30px;
+            bottom: -30px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(168, 85, 247, 0.08));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-card i,
+        .stat-card .number,
+        .stat-card .label {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card i {
+            font-size: 1.9rem;
+            color: #6366F1;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.1;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .label {
+            color: var(--text-sub);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .data-card {
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 24px 24px 18px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .table-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .table-title i {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+            color: #5B21B6;
+            font-size: 20px;
+        }
+
+        .table-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .table-select,
+        .search-input {
+            height: 46px;
+            border-radius: 16px;
+            border: 1px solid rgba(99, 102, 241, 0.14);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-main);
+            font-size: 14px;
+            padding: 0 16px;
+            transition: all 0.22s ease;
+            outline: none;
+        }
+
+        .table-select {
+            min-width: 210px;
+        }
+
+        .search-input {
+            width: 260px;
+        }
+
+        .table-select:focus,
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+            background: #fff;
+        }
+
+        .btn-add {
+            min-width: 118px;
+            height: 46px;
+            border: none;
+            border-radius: 16px;
+            padding: 0 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 14px 30px rgba(99, 102, 241, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.28s ease;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(99, 102, 241, 0.24);
+        }
+
+        .table-shell {
+            width: 100%;
+            overflow-x: auto;
+            padding: 0 20px 8px;
+        }
+
+        .table-shell::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-shell::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.18);
+            border-radius: 999px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            min-width: 980px;
+        }
+
+        .data-table thead th {
+            background: rgba(99, 102, 241, 0.06);
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 14px 16px;
+            text-align: left;
+            border-top: 1px solid rgba(99, 102, 241, 0.04);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.04);
+        }
+
+        .data-table thead th:first-child {
+            border-top-left-radius: 14px;
+            border-bottom-left-radius: 14px;
+        }
+
+        .data-table thead th:last-child {
+            border-top-right-radius: 14px;
+            border-bottom-right-radius: 14px;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.22s ease;
+        }
+
+        .data-table tbody tr:hover {
+            transform: translateY(-2px);
+        }
+
+        .data-table tbody td {
+            background: rgba(255, 255, 255, 0.74);
+            color: #475569;
+            font-size: 14px;
+            padding: 15px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.95);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .data-table tbody td:first-child {
+            border-top-left-radius: 14px;
+            border-bottom-left-radius: 14px;
+        }
+
+        .data-table tbody td:last-child {
+            border-top-right-radius: 14px;
+            border-bottom-right-radius: 14px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.06);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .action-btn:last-child {
+            margin-right: 0;
+        }
+
+        .view-btn {
+            color: #6366F1;
+        }
+
+        .edit-btn {
+            color: #F59E0B;
+        }
+
+        .delete-btn {
+            color: #EF4444;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.10);
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .pagination {
+            padding: 8px 24px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 42px;
+            height: 42px;
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.84);
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 0 14px;
+            transition: all 0.22s ease;
+            cursor: pointer;
+        }
+
+        .page-btn:hover,
+        .page-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.16);
+            border-color: transparent;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 18px;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 860px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16);
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.18);
+            border-radius: 999px;
+        }
+
+        .modal-header {
+            padding: 22px 24px 18px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-header h5 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        #modalForm {
+            padding: 22px 24px 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #312E81;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(99, 102, 241, 0.14);
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--text-main);
+            font-size: 14px;
+            padding: 14px 16px;
+            outline: none;
+            transition: all 0.22s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+            background: #fff;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .modal-footer {
+            padding: 16px 24px 24px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            min-width: 110px;
+            height: 46px;
+            border-radius: 16px;
+            padding: 0 20px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            transition: all 0.22s ease;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            box-shadow: 0 14px 30px rgba(99, 102, 241, 0.18);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 36px rgba(99, 102, 241, 0.24);
+        }
+
+        .btn-cancel {
+            background: rgba(99, 102, 241, 0.08);
+            color: #4338CA;
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .json-view {
+            margin: 20px 24px 24px;
+            background: rgba(248, 250, 252, 0.92);
+            border: 1px solid rgba(99, 102, 241, 0.06);
+            border-radius: 18px;
+            padding: 18px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #334155;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        @media (max-width: 900px) {
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .table-controls {
+                justify-content: flex-start;
+            }
+
+            .table-select,
+            .search-input,
+            .btn-add {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-shell {
+                padding: 18px 14px 28px;
+            }
+
+            .hero-top,
+            .table-header,
+            .pagination,
+            .modal-header,
+            #modalForm,
+            .modal-footer,
+            .json-view {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .hero-left h1 {
+                font-size: 28px;
+            }
+
+            .table-title {
+                font-size: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .data-table {
+                min-width: 860px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="page-shell admin-container">
+        <section class="glass-card hero-card">
+            <div class="hero-top">
+                <div class="hero-badge">
+                    <span class="hero-badge-icon">智</span>
+                    <span>智教棱镜 · 平台管理后台</span>
+                </div>
+
+                <div class="hero-main">
+                    <div class="hero-left">
+                        <h1>管理员面板</h1>
+                        <p>
+                            统一管理平台核心业务数据，覆盖用户、测评记录、能力报告、资源与竞赛等模块，
+                            确保平台维护清晰、操作高效、数据可视。
+                        </p>
+                    </div>
+
+                    <div class="hero-tags">
+                        <span class="hero-tag">数据管理</span>
+                        <span class="hero-tag">业务维护</span>
+                        <span class="hero-tag">后台操作</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <section class="glass-card data-card">
+            <div class="table-header">
+                <div class="table-title">
+                    <i class="fas fa-database"></i>
+                    <span>数据管理</span>
+                </div>
+
+                <div class="table-controls">
+                    <select id="tableSelect" class="table-select" onchange="switchTable()">
+                        <option value="users">👤 用户管理</option>
+                        <option value="ppt_assessments">📊 PPT测评记录</option>
+                        <option value="lesson_assessments">📋 教案测评记录</option>
+                        <option value="exercises">📝 试题生成记录</option>
+                        <option value="competition">🏆 竞赛管理</option>
+                        <option value="reports">📈 能力报告</option>
+                        <option value="resources">📚 精选资源管理</option>
+                    </select>
+
+                    <input type="text" id="searchInput" class="search-input" placeholder="搜索..." onkeyup="debounceSearch()">
+
+                    <button class="btn-add" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i>
+                        <span>新增</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-shell">
+                <table class="data-table" id="dataTable">
+                    <thead id="tableHeader">
+                        <tr>
+                            <th>加载中...</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="10" style="text-align: center;">加载数据中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </section>
+    </div>
+
+    <!-- 编辑/新增弹窗 -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 id="modalTitle">新增记录</h5>
+                <button class="action-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalForm"></div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn-save" onclick="saveRecord()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看详情弹窗 -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 id="detailTitle">记录详情</h5>
+                <button class="action-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div id="detailBody" class="json-view">加载中...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentTable = 'users';
+        let currentPage = 1;
+        let currentSearch = '';
+        let searchTimeout;
+        let editingId = null;
+        let tableColumns = [];
+
+        const tableNames = {
+            'users': '用户', 'ppt_assessments': 'PPT测评', 'lesson_assessments': '教案测评',
+            'exercises': '试题生成', 'competition': '竞赛', 'reports': '能力报告', 'resources': '精选资源'
+        };
+
+        const columnNames = {
+            'id': 'ID', 'user_id': '用户ID', 'session_id': '会话ID', 'filename': '文件名',
+            'subject': '学科', 'grade': '年级', 'total_score': '总分', 'created_at': '创建时间',
+            'username': '用户名', 'nickname': '昵称', 'email': '邮箱', 'is_active': '状态',
+            'title': '标题', 'organizer': '主办方', 'level': '级别', 'status': '状态',
+            'user_major': '专业', 'target_subject': '目标学科', 'target_grade': '目标年级',
+            'topic': '主题', 'difficulty': '难度', 'type': '资源类型', 'format': '文件格式',
+            'size': '文件大小', 'description': '描述', 'file_url': '文件链接', 'downloads': '下载次数',
+            'updated_at': '更新时间', 'password_hash': '密码哈希', 'avatar': '头像', 'last_login': '最后登录'
+        };
+
+        async function loadStatistics() {
+            try {
+                const res = await fetch('/admin/api/statistics');
+                const stats = await res.json();
+                const grid = document.getElementById('statsGrid');
+                const items = [
+                    { key: 'users', icon: 'fa-users', label: '用户总数' },
+                    { key: 'ppt_assessments', icon: 'fa-file-powerpoint', label: 'PPT测评' },
+                    { key: 'lesson_assessments', icon: 'fa-file-alt', label: '教案测评' },
+                    { key: 'exercises', icon: 'fa-tasks', label: '试题生成' },
+                    { key: 'competition', icon: 'fa-trophy', label: '竞赛' },
+                    { key: 'reports', icon: 'fa-chart-line', label: '能力报告' },
+                    { key: 'resources', icon: 'fa-book', label: '精选资源' }
+                ];
+                grid.innerHTML = items.map(item => `
+                    <div class="stat-card" onclick="switchToTable('${item.key}')">
+                        <i class="fas ${item.icon}"></i>
+                        <div class="number">${stats[item.key] || 0}</div>
+                        <div class="label">${item.label}</div>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        function switchToTable(table) {
+            document.getElementById('tableSelect').value = table;
+            switchTable();
+        }
+
+        async function switchTable() {
+            currentTable = document.getElementById('tableSelect').value;
+            currentPage = 1;
+            currentSearch = '';
+            document.getElementById('searchInput').value = '';
+            await loadColumns();
+            await fetchData();
+        }
+
+        async function loadColumns() {
+            try {
+                const res = await fetch(`/admin/api/table/${currentTable}/columns`);
+                tableColumns = await res.json();
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchData() {
+            const url = `/admin/api/table/${currentTable}?page=${currentPage}&page_size=20&search=${encodeURIComponent(currentSearch)}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                renderTable(data.data, data.total, data.page, data.total_pages);
+                renderPagination(data.page, data.total_pages);
+            } catch (e) { console.error(e); }
+        }
+
+        function renderTable(data, total, page, totalPages) {
+            if (!data || data.length === 0) {
+                document.getElementById('tableHeader').innerHTML = '<tr><th>暂无数据</th></tr>';
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="10" style="text-align: center;">暂无数据</td></tr>';
+                return;
+            }
+
+            const columns = Object.keys(data[0]).filter(col => !col.includes('json') && col !== 'password_hash');
+            const displayColumns = columns.slice(0, 6);
+
+            const headerHtml = `<tr>${displayColumns.map(col => `<th>${columnNames[col] || col}</th>`).join('')}<th>操作</th></tr>`;
+            document.getElementById('tableHeader').innerHTML = headerHtml;
+
+            const bodyHtml = data.map(row => {
+                return `<tr>
+                    ${displayColumns.map(col => `<td title="${escapeHtml(String(row[col] || '-'))}">${truncate(escapeHtml(String(row[col] || '-')), 30)}</td>`).join('')}
+                    <td>
+                        <button class="action-btn view-btn" onclick="viewDetail(${row.id})" title="查看"><i class="fas fa-eye"></i></button>
+                        <button class="action-btn edit-btn" onclick="openEditModal(${row.id})" title="编辑"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn" onclick="deleteRow(${row.id})" title="删除"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+            document.getElementById('tableBody').innerHTML = bodyHtml;
+        }
+
+        function renderPagination(current, total) {
+            const container = document.getElementById('pagination');
+            if (total <= 1) { container.innerHTML = ''; return; }
+            let html = '';
+            if (current > 1) html += `<button class="page-btn" onclick="goPage(${current - 1})">上一页</button>`;
+            for (let i = Math.max(1, current - 2); i <= Math.min(total, current + 2); i++) {
+                html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+            }
+            if (current < total) html += `<button class="page-btn" onclick="goPage(${current + 1})">下一页</button>`;
+            container.innerHTML = html;
+        }
+
+        function goPage(page) { currentPage = page; fetchData(); }
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentSearch = document.getElementById('searchInput').value;
+                currentPage = 1;
+                fetchData();
+            }, 500);
+        }
+
+        async function viewDetail(id) {
+            try {
+                const res = await fetch(`/admin/api/table/${currentTable}/${id}`);
+                const data = await res.json();
+                document.getElementById('detailTitle').innerText = `${tableNames[currentTable]} 详情 (ID: ${id})`;
+                document.getElementById('detailBody').innerHTML = `<pre style="font-family: monospace; white-space: pre-wrap;">${JSON.stringify(data, null, 2)}</pre>`;
+                document.getElementById('detailModal').style.display = 'flex';
+            } catch (e) { alert('加载详情失败'); }
+        }
+
+        async function openEditModal(id) {
+            editingId = id;
+            try {
+                const res = await fetch(`/admin/api/table/${currentTable}/${id}`);
+                const data = await res.json();
+                document.getElementById('modalTitle').innerText = `编辑 ${tableNames[currentTable]}`;
+                renderForm(data);
+                document.getElementById('editModal').style.display = 'flex';
+            } catch (e) { alert('加载数据失败'); }
+        }
+
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').innerText = `新增 ${tableNames[currentTable]}`;
+            renderForm({});
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function renderForm(data) {
+            const excludeFields = ['id', 'created_at', 'updated_at', 'last_login', 'password_hash', 'report_json', 'answers_json'];
+            const fields = tableColumns.filter(col => !excludeFields.includes(col.Field) && col.Field !== 'id');
+
+            let html = '';
+            for (const col of fields) {
+                const fieldName = col.Field;
+                const value = data[fieldName] !== undefined ? (typeof data[fieldName] === 'object' ? JSON.stringify(data[fieldName]) : data[fieldName]) : '';
+                const isTextarea = ['description', 'teaching_difficulty', 'issues_summary', 'suggestions'].includes(fieldName);
+
+                if (isTextarea) {
+                    html += `
+                        <div class="form-group">
+                            <label>${columnNames[fieldName] || fieldName}</label>
+                            <textarea name="${fieldName}" placeholder="请输入${columnNames[fieldName] || fieldName}">${escapeHtml(String(value))}</textarea>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="form-group">
+                            <label>${columnNames[fieldName] || fieldName}</label>
+                            <input type="text" name="${fieldName}" value="${escapeHtml(String(value))}" placeholder="请输入${columnNames[fieldName] || fieldName}">
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('modalForm').innerHTML = html;
+        }
+
+        async function saveRecord() {
+            const formData = {};
+            document.querySelectorAll('#modalForm input, #modalForm textarea').forEach(input => {
+                let value = input.value;
+                if (value === '') value = null;
+                formData[input.name] = value;
+            });
+
+            try {
+                let url = `/admin/api/table/${currentTable}`;
+                let options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) };
+                if (editingId) {
+                    url = `/admin/api/table/${currentTable}/${editingId}`;
+                    options = { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) };
+                }
+                const res = await fetch(url, options);
+                const result = await res.json();
+                if (result.success) {
+                    alert(editingId ? '更新成功' : '新增成功');
+                    closeModal();
+                    fetchData();
+                    loadStatistics();
+                } else {
+                    alert('操作失败');
+                }
+            } catch (e) { alert('保存失败'); }
+        }
+
+        async function deleteRow(id) {
+            if (!confirm('确定要删除这条记录吗？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`/admin/api/table/${currentTable}/${id}`, { method: 'DELETE' });
+                const result = await res.json();
+                if (result.success) {
+                    alert('删除成功');
+                    fetchData();
+                    loadStatistics();
+                } else { alert('删除失败'); }
+            } catch (e) { alert('删除失败'); }
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+            editingId = null;
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>]/g, function (m) {
+                return m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;';
+            });
+        }
+
+        function truncate(str, len) {
+            return str.length <= len ? str : str.substring(0, len) + '...';
+        }
+
+        loadStatistics();
+        switchTable();
+
+        document.getElementById('editModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('detailModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDetailModal();
+        });
+    </script>
+</body>
+
+</html>

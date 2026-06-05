@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>注册 - 智教棱镜</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-2: #A855F7;
+            --bg: #F4F5F9;
+            --text-main: #1E1B4B;
+            --text-sub: #64748B;
+            --glass: rgba(255, 255, 255, 0.85);
+            --glass-strong: rgba(255, 255, 255, 0.92);
+            --border: rgba(255, 255, 255, 0.95);
+            --shadow: 0 8px 30px rgba(99, 102, 241, 0.08);
+            --shadow-hover: 0 16px 40px rgba(99, 102, 241, 0.14);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 16px;
+            --radius-pill: 50px;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 320px;
+            height: 320px;
+            background: rgba(99, 102, 241, 0.20);
+            top: 5%;
+            left: 4%;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            background: rgba(168, 85, 247, 0.18);
+            right: 3%;
+            bottom: 4%;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 1240px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 1.02fr 0.98fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .brand-panel,
+        .register-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .brand-panel {
+            padding: 40px 38px;
+            min-height: 760px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            right: -80px;
+            bottom: -80px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.10));
+            filter: blur(8px);
+        }
+
+        .brand-top,
+        .brand-bottom {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .badge-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        }
+
+        .brand-title {
+            font-size: 50px;
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #6366F1 0%, #A855F7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-desc {
+            font-size: 17px;
+            line-height: 1.9;
+            color: var(--text-sub);
+            margin-bottom: 28px;
+            max-width: 94%;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tag {
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(99, 102, 241, 0.08);
+            color: #4338CA;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.74);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px 18px;
+            transition: all 0.28s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 22px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+        }
+
+        .feature-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feature-text {
+            color: var(--text-sub);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .register-card {
+            min-height: 760px;
+            padding: 36px 32px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .register-card:hover {
+            box-shadow: 0 16px 40px rgba(99, 102, 241, 0.14);
+        }
+
+        .register-header {
+            margin-bottom: 24px;
+        }
+
+        .logo-box {
+            width: 62px;
+            height: 62px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            font-size: 28px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.14));
+            border: 1px solid rgba(99, 102, 241, 0.08);
+        }
+
+        .register-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .register-subtitle {
+            color: var(--text-sub);
+            font-size: 15px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #312E81;
+        }
+
+        .required-star {
+            color: #EF4444;
+            margin-left: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 54px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(99, 102, 241, 0.16);
+            background: rgba(255, 255, 255, 0.96);
+            padding: 0 18px;
+            font-size: 15px;
+            color: var(--text-main);
+            transition: all 0.22s ease;
+        }
+
+        .form-control::placeholder {
+            color: #94A3B8;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+            background: #fff;
+        }
+
+        .requirements {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #94A3B8;
+            line-height: 1.6;
+        }
+
+        .btn-register {
+            width: 100%;
+            height: 56px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            box-shadow: 0 16px 34px rgba(99, 102, 241, 0.22);
+            transition: all 0.28s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.28);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+
+        .switch-link {
+            margin-top: 20px;
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.8;
+        }
+
+        .switch-link a {
+            color: #4F46E5;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .switch-link a:hover {
+            color: #7C3AED;
+        }
+
+        .divider {
+            margin: 0 8px;
+            color: #CBD5E1;
+        }
+
+        .footer-note {
+            margin-top: 22px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.70);
+            border: 1px solid rgba(99, 102, 241, 0.06);
+            color: var(--text-sub);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .footer-note strong {
+            color: #4338CA;
+        }
+
+        @media (max-width: 1024px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel,
+            .register-card {
+                min-height: auto;
+            }
+
+            .brand-title {
+                font-size: 40px;
+            }
+
+            .brand-desc {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 14px;
+            }
+
+            .brand-panel,
+            .register-card {
+                padding: 24px 20px;
+            }
+
+            .brand-title {
+                font-size: 32px;
+            }
+
+            .register-title {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-layout">
+            <section class="brand-panel">
+                <div class="brand-top">
+                    <div class="brand-badge">
+                        <span class="badge-icon">智</span>
+                        <span>师范生教学能力智能诊断与个性化成长赋能平台</span>
+                    </div>
+
+                    <h1 class="brand-title">
+                        加入 <span class="gradient-text">智教棱镜</span>
+                    </h1>
+
+                    <p class="brand-desc">
+                        面向备课、说课、试讲、教育实习与教学竞赛准备等真实场景，建立结构化、可视化、可追踪的成长支持环境，
+                        帮助师范生从能力认知走向持续改进与长期积累。
+                    </p>
+
+                    <div class="tag-list">
+                        <span class="tag">教学能力支持</span>
+                        <span class="tag">个性化成长赋能</span>
+                        <span class="tag">教案与课件诊断</span>
+                        <span class="tag">成长记录沉淀</span>
+                    </div>
+                </div>
+
+                <div class="brand-bottom">
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">🧠</div>
+                            <div class="feature-title">能力诊断支持</div>
+                            <div class="feature-text">帮助你识别教学设计、教学表达与数字化教学能力中的关键问题。</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🎯</div>
+                            <div class="feature-title">训练与改进导向</div>
+                            <div class="feature-text">不是一次性评测，而是围绕真实教学训练任务持续迭代与进步。</div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">📂</div>
+                            <div class="feature-title">成长档案沉淀</div>
+                            <div class="feature-text">保存你的学习轨迹、测评记录与阶段成长，形成可追踪的发展路径。</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="register-card">
+                <div class="register-header">
+                    <div class="logo-box">📝</div>
+                    <h2 class="register-title">创建你的智教棱镜账号</h2>
+                    <p class="register-subtitle">完成注册后，即可进入个人成长空间，使用诊断、资源与训练支持功能。</p>
+                </div>
+
+                <div id="alertMessage" style="display: none;" class="alert"></div>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">用户名<span class="required-star">*</span></label>
+                        <input type="text" class="form-control" id="username" placeholder="请输入用户名" required>
+                        <div class="requirements">3-20 个字符，支持字母、数字、下划线</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">昵称</label>
+                        <input type="text" class="form-control" id="nickname" placeholder="请输入昵称（可选）">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" id="email" placeholder="请输入邮箱（可选）">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">密码<span class="required-star">*</span></label>
+                        <input type="password" class="form-control" id="password" placeholder="请输入密码" required>
+                        <div class="requirements">至少 6 个字符，建议同时包含字母与数字</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">确认密码<span class="required-star">*</span></label>
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="请再次输入密码" required>
+                    </div>
+
+                    <button type="submit" class="btn-register" id="registerBtn">
+                        <span id="btnText">注册账号</span>
+                        <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="switch-link">
+                    已有账号？
+                    <a href="/login">立即登录</a>
+                    <span class="divider">|</span>
+                    <a href="/">返回首页</a>
+                </div>
+
+                <div class="footer-note">
+                    <strong>平台说明：</strong>
+                    智教棱镜定位为面向师范生的教学能力智能诊断与个性化成长赋能平台，
+                    强调材料诊断、资源支持、训练生成与成长记录的一体化辅助。
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        async function register() {
+            const username = document.getElementById('username').value;
+            const nickname = document.getElementById('nickname').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!username || !password) {
+                showMessage('请填写用户名和密码', 'danger');
+                return;
+            }
+
+            if (username.length < 3 || username.length > 20) {
+                showMessage('用户名长度应为 3-20 个字符', 'danger');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('密码长度至少 6 个字符', 'danger');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('两次输入的密码不一致', 'danger');
+                return;
+            }
+
+            document.getElementById('registerBtn').disabled = true;
+            document.getElementById('btnText').style.display = 'none';
+            document.getElementById('btnSpinner').style.display = 'inline-block';
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, nickname, email, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('注册成功，正在跳转登录...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                } else {
+                    showMessage(result.error || '注册失败，请稍后重试', 'danger');
+                }
+            } catch (error) {
+                showMessage('注册失败：' + error.message, 'danger');
+            } finally {
+                document.getElementById('registerBtn').disabled = false;
+                document.getElementById('btnText').style.display = 'inline';
+                document.getElementById('btnSpinner').style.display = 'none';
+            }
+        }
+
+        function showMessage(msg, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = msg;
+            alertDiv.style.display = 'block';
+
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            register();
+        });
+    </script>
+</body>
+
+</html>
